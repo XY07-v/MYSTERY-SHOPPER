@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MYSTERY SHOPPER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8f9fd;
+      --ink: #1e293b;
+      --muted: #5b667a;
+      --line: #dfe3f0;
+
+      --logo-blue-1: #3b66a3;
+      --logo-blue-2: #5b88bd;
+      --logo-sage: #6a8a79;
+      --logo-crimson: #a63844;
+      --logo-orange: #e67e22;
+
+      --c-excelente: #7ed321;
+      --c-excelente-bg: #eefbe0;
+      --c-regular: #f5a623;
+      --c-regular-bg: #fff5e2;
+      --c-critico: #e51c00;
+      --c-critico-bg: #ffe7e4;
+      --star-off: #c8ced8;
+
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(59, 102, 163, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .corner-watermark {
+      position: fixed;
+      right: 18px;
+      bottom: 14px;
+      width: 145px;
+      max-width: 26vw;
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 1;
+      user-select: none;
+    }
+
+    @keyframes vipFadeUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes vipFiveGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 2px rgba(126, 211, 33, 0.55), 0 0 22px rgba(126, 211, 33, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.65), 0 0 30px rgba(126, 211, 33, 0.58);
+      }
+    }
+    @keyframes modalZoomIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Login */
+    .lock-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(59, 102, 163, 0.15), transparent 45%),
+        radial-gradient(circle at 82% 82%, rgba(230, 126, 34, 0.14), transparent 45%),
+        var(--bg);
+    }
+    .lock-card {
+      width: min(400px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--logo-blue-1);
+      border-radius: 18px;
+      padding: 36px 30px;
+      box-shadow: var(--shadow);
+      animation: vipFadeUp 0.5s ease both;
+      position: relative;
+      z-index: 2;
+    }
+    .lock-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--logo-crimson);
+      margin-bottom: 6px;
+    }
+    .lock-card h1 { font-size: 24px; font-weight: 800; color: var(--logo-blue-1); }
+    .lock-card p { font-size: 13px; color: var(--muted); margin: 8px 0 22px; line-height: 1.45; }
+    .lock-form { display: flex; flex-direction: column; gap: 12px; }
+    .lock-form input {
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      padding: 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-align: center;
+      outline: none;
+    }
+    .lock-form input:focus { border-color: var(--logo-blue-1); background: #fff; }
+    .btn {
+      height: 40px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--logo-blue-1), var(--logo-crimson));
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      color: #fff;
+      border-radius: 999px;
+      height: 38px;
+    }
+    .lock-error { margin-top: 10px; font-size: 12.5px; font-weight: 700; color: var(--c-critico); min-height: 18px; }
+
+    /* App */
+    .app {
+      display: none;
+      width: 100%;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 16px clamp(10px, 1.5vw, 24px) 40px;
+      gap: 12px;
+      flex-direction: column;
+      position: relative;
+      z-index: 2;
+      overflow-x: hidden;
+    }
+    .app.unlocked { display: flex; }
+
+    header.topbar {
+      background: linear-gradient(
+        105deg,
+        var(--logo-blue-1) 0%,
+        var(--logo-blue-2) 28%,
+        var(--logo-sage) 54%,
+        var(--logo-crimson) 80%,
+        var(--logo-orange) 100%
+      );
+      color: #fff;
+      border-radius: 18px;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 14px; }
+    .topbar-logo {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .topbar h1 {
+      font-size: clamp(18px, 2vw, 23px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Píldoras de periodo + contrato sutil */
+    .period-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 2px;
+    }
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--logo-blue-1);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 12px rgba(59, 102, 163, 0.06);
+      transition: transform 0.14s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .pill-contract {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .pill:hover {
+      transform: translateY(-1px);
+      border-color: var(--logo-blue-2);
+    }
+    .pill.active {
+      background: linear-gradient(120deg, var(--logo-blue-1), var(--logo-crimson));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 18px rgba(59, 102, 163, 0.22);
+    }
+    .pill.active .pill-contract {
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* KPIs en una sola fila sin scroll horizontal */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    .kpi {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--logo-blue-1);
+      border-radius: var(--radius);
+      padding: 12px 12px;
+      box-shadow: var(--shadow);
+      animation: vipFadeUp 0.35s ease both;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+    .kpi.is-visitas { border-top-color: var(--logo-blue-1); }
+    .kpi.is-promedio { border-top-color: var(--logo-orange); }
+    .kpi.is-five {
+      border-color: #7ed321;
+      background: linear-gradient(160deg, #ffffff 0%, #f3fee8 100%);
+      animation: vipFadeUp 0.35s ease both, vipFiveGlow 2.4s ease-in-out infinite;
+    }
+    .kpi .lbl {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .kpi-val-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kpi .val {
+      font-size: clamp(20px, 1.8vw, 26px);
+      font-weight: 800;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon-badge {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .ib-excelente { background: var(--c-excelente-bg); color: #478a00; }
+    .ib-regular { background: var(--c-regular-bg); color: #c47a00; }
+    .ib-critico { background: var(--c-critico-bg); color: var(--c-critico); }
+
+    /* Tabla sin scroll horizontal; solo vertical por registros */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      width: 100%;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      max-height: 62vh;
+    }
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    th, td {
+      padding: 9px 7px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      vertical-align: middle;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-2);
+      color: var(--logo-blue-1);
+      font-weight: 800;
+      font-size: 10px;
+      text-transform: uppercase;
+      line-height: 1.22;
+    }
+    tbody tr { cursor: pointer; transition: background 0.14s ease; }
+    tbody tr:hover td { background: #eef3fa; }
+
+    .tbl-stars {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1px;
+      font-size: 11px;
+      padding: 2px 4px;
+      border-radius: 7px;
+    }
+    .tbl-stars.is-five {
+      background: #f2fee6;
+      box-shadow: 0 0 0 1.5px #7ed321, 0 0 10px rgba(126, 211, 33, 0.55);
+      animation: vipFiveGlow 2.4s ease-in-out infinite;
+    }
+    .tbl-score {
+      margin-left: 3px;
+      font-weight: 800;
+      font-size: 11px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .star-off { color: var(--star-off); }
+
+    /* Modal Zoom */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 999;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: min(1400px, 98vw);
+      height: min(920px, 95vh);
+      background: var(--surface);
+      border-radius: 18px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 0.95fr 1.35fr;
+      animation: modalZoomIn 0.22s ease both;
+    }
+    .zoom-pane {
+      background: #0f1024;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-pane img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+      transition: transform 0.1s ease-out;
+      user-select: none;
+      cursor: grab;
+    }
+    .zoom-controls {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 16, 36, 0.85);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .zoom-controls button {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .detail-pane {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      overflow: hidden;
+    }
+    .detail-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .obs-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--logo-blue-1); }
+    .obs-meta { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .obs-text { font-size: 13.5px; font-weight: 600; color: var(--ink); margin-top: 3px; line-height: 1.3; }
+
+    .cats-container {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cat-block {
+      flex: 1;
+      min-height: 0;
+      background: #f8f9fd;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--logo-blue-1);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .cat-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cat-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--logo-blue-1); }
+    .cat-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 6px;
+      align-items: stretch;
+    }
+    .q-card {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3px;
+      overflow: hidden;
+    }
+    .q-card.is-five {
+      border-color: #7ed321;
+      background: linear-gradient(155deg, #ffffff 0%, #f1fee4 100%);
+      box-shadow: 0 0 0 1.5px rgba(126, 211, 33, 0.7), 0 0 16px rgba(126, 211, 33, 0.42);
+      animation: vipFiveGlow 2.4s ease-in-out infinite;
+    }
+    .q-txt { font-size: 11px; font-weight: 600; line-height: 1.22; color: var(--ink); }
+    .stars { display: flex; align-items: center; gap: 2px; font-size: 13px; line-height: 1; }
+    .q-num { margin-left: 4px; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+    .vip-tag {
+      margin-left: auto;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #478a00;
+      background: #e3f9cc;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 1180px) {
+      .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    }
+    @media (max-width: 1080px) {
+      .modal-box { grid-template-columns: 1fr; grid-template-rows: 40vh 1fr; height: 96vh; }
+      .detail-pane { overflow-y: auto; }
+      .cats-container { justify-content: flex-start; }
+      .cat-block { flex: none; }
+    }
+  </style>
+</head>
+<body>
+  <img class="corner-watermark" src="https://www.gasesdeloriente.com.co/uploads/1686850562876%20(4).png" alt="" aria-hidden="true" />
+
+  <section class="lock-screen" id="lock-screen">
+    <div class="lock-card">
+      <div class="lock-tag">Acceso restringido</div>
+      <h1>MYSTERY SHOPPER</h1>
+      <p>Ingresa tu clave para consultar el tablero de visitas y la evidencia fotográfica.</p>
+      <form class="lock-form" id="lock-form">
+        <input type="password" id="pass-input" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="current-password" required />
+        <button class="btn" type="submit">Ingresar</button>
+      </form>
+      <div class="lock-error" id="lock-error"></div>
+    </div>
+  </section>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img class="topbar-logo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNrM965U84WYSjDTSekfF6PZkOG0b5EwuxGU40_r-5-g&s=10" alt="Logo" />
+        <h1>MYSTERY SHOPPER</h1>
+      </div>
+      <button class="btn btn-logout" id="btn-logout" type="button">Cerrar sesión</button>
+    </header>
+
+    <nav class="period-pills" id="period-pills" aria-label="Filtrar por mes y año"></nav>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Punto de Venta</th>
+              <th>Promedio</th>
+              <th>Presentación personal y abordaje al cliente</th>
+              <th>Identificación de la necesidad del cliente</th>
+              <th>Conocimiento del proceso de financiación</th>
+              <th>Interacción digital</th>
+              <th>Experiencia del cliente</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="zoom-pane" id="zoom-pane">
+        <img id="modal-img" src="" alt="Evidencia de la visita" />
+        <div class="zoom-controls">
+          <button type="button" id="z-out">−</button>
+          <button type="button" id="z-reset">100%</button>
+          <button type="button" id="z-in">+</button>
+          <button type="button" id="m-prev">◀</button>
+          <button type="button" id="m-next">▶</button>
+        </div>
+      </div>
+      <div class="detail-pane">
+        <div class="detail-top">
+          <div>
+            <div class="obs-label">Observaciones adicionales:</div>
+            <div class="obs-meta" id="m-meta"></div>
+            <div class="obs-text" id="m-obs">Sin observaciones adicionales.</div>
+          </div>
+          <button class="btn" id="m-close" type="button">Cerrar</button>
+        </div>
+        <div class="cats-container" id="m-cats"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AUTH = {"salt": "ffab0b0d86af0e18bea49f65a453b925", "iterations": 250000, "hash": "d808674ff216b1a1740ba525f5acf86fa676c8e06d3e72d697017dd888011366"};
+    const DATA = [{"id": 1, "periodo": "Diciembre-2026", "periodo_key": "2026-12", "contrato": "036-2026", "punto_de_venta": "DEPOSITO DE MATERIALES GARCIA JAIMES SAS", "meta": {"Fecha": "2026-12-01", "Hora de inicio": "14:04:55", "Hora de fin": "14:31:18", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "899"}, "observaciones": "Tiene buena presentación personal, disposición y actitud comercial, por mejorar tener mas claras las tazas de interés.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/62824_0.jpg?v=1797267902", "promedio": 4.07, "dimensiones": {"Presentación": 4.33, "Necesidades": 4.0, "Crédito": 4.25, "Venta": 3.67, "Experiencia": 4.0}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 4.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 3.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 4.0}]}, {"id": 2, "periodo": "Diciembre-2026", "periodo_key": "2026-12", "contrato": "036-2026", "punto_de_venta": "HOMECENTER CUCUTA", "meta": {"Fecha": "2026-12-01", "Hora de inicio": "12:03:14", "Hora de fin": "12:10:00", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "897"}, "observaciones": "Paola Andrea Jiménez Celis, tiene conocimiento del producto, tasas de interés, plazos y políticas, conoce la competencia lo que le da herramientas para generar ventas efectivas. oportunidad de mejora indagar un poco más la necesidad del cliente.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/62952_0.jpg?v=1797267902", "promedio": 4.87, "dimensiones": {"Presentación": 5.0, "Necesidades": 4.5, "Crédito": 5.0, "Venta": 5.0, "Experiencia": 4.67}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 3, "periodo": "Diciembre-2026", "periodo_key": "2026-12", "contrato": "036-2026", "punto_de_venta": "EXITO SAN MATEO CUCUTA", "meta": {"Fecha": "2026-12-01", "Hora de inicio": "12:39:42", "Hora de fin": "12:50:08", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "898"}, "observaciones": "Frank Silva: Presenta buena disposición, tiene manejo de objeciones, conoce el producto, busca la necesidad del cliente, y denota interés en cerrar la venta.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/62969_0.jpg?v=1797267902", "promedio": 4.8, "dimensiones": {"Presentación": 5.0, "Necesidades": 4.5, "Crédito": 5.0, "Venta": 4.33, "Experiencia": 5.0}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 4, "periodo": "Diciembre-2026", "periodo_key": "2026-12", "contrato": "036-2026", "punto_de_venta": "EXITO SAN MATEO CUCUTA", "meta": {"Fecha": "2026-12-01", "Hora de inicio": "13:59:03", "Hora de fin": "14:02:59", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "898"}, "observaciones": "Rubén Beltrán, tiene buena disposición, buena actitud comercial, conoce el producto, las tasas y la política del crédito, por mejorar que debe presentarse con el nombre ante el prospecto.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/62986_0.jpg?v=1797267902", "promedio": 4.73, "dimensiones": {"Presentación": 4.33, "Necesidades": 4.0, "Crédito": 5.0, "Venta": 5.0, "Experiencia": 5.0}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 4.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 5, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "PUNTO NUEVO 1", "meta": {"Fecha": "2026-05-12", "Hora de inicio": "15:20:43", "Hora de fin": "15:30:02", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "825"}, "observaciones": "Posee buena actitud comercial, y de servicio", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/35307_0.jpg?v=1779480760", "promedio": 4.6, "dimensiones": {"Presentación": 4.67, "Necesidades": 4.5, "Crédito": 4.75, "Venta": 4.33, "Experiencia": 4.67}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 4.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 6, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "PUNTO NUEVO 2", "meta": {"Fecha": "2026-05-12", "Hora de inicio": "16:00:10", "Hora de fin": "16:16:17", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "826"}, "observaciones": "Siempre mostró una buena disposición de ayudar, tiene muy claro el producto que ofrece.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/35344_0.jpg?v=1779480760", "promedio": 4.6, "dimensiones": {"Presentación": 5.0, "Necesidades": 5.0, "Crédito": 5.0, "Venta": 4.0, "Experiencia": 4.0}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 3.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 7, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "ALKOMPRAR IBAGUE", "meta": {"Fecha": "2026-05-13", "Hora de inicio": "13:10:57", "Hora de fin": "13:15:44", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "889"}, "observaciones": "La persona que me abordo se mostró como una persona que conoce el producto, lo sabe ofrecer, tiene buen manejo de objeciones y siempre se muestra como una persona productiva y con vocación de servicio. genera confianza.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/35508_0.jpg?v=1779480760", "promedio": 4.73, "dimensiones": {"Presentación": 4.67, "Necesidades": 5.0, "Crédito": 5.0, "Venta": 4.33, "Experiencia": 4.67}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 4.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 8, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "EXITO IBAGUE", "meta": {"Fecha": "2026-05-13", "Hora de inicio": "14:36:35", "Hora de fin": "14:58:25", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "888"}, "observaciones": "Angie es agresiva comercialmente hablando, tiene buena expresión verbal, conoce el producto con sus costos financieros, genera confianza y se muestra como una persona colaborativa que quiere concretar la venta.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/35597_0.jpg?v=1779480760", "promedio": 4.87, "dimensiones": {"Presentación": 5.0, "Necesidades": 4.5, "Crédito": 5.0, "Venta": 4.67, "Experiencia": 5.0}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 9, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "HOMECENTER IBAGUE", "meta": {"Fecha": "2026-05-13", "Hora de inicio": "15:18:58", "Hora de fin": "15:23:50", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "887"}, "observaciones": "Posee buena actitud comercial, tiene buena disposición, buen manejo de objeciones, buena presentación personal", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/35614_0.jpg?v=1779480760", "promedio": 4.73, "dimensiones": {"Presentación": 5.0, "Necesidades": 4.5, "Crédito": 5.0, "Venta": 4.33, "Experiencia": 4.67}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 10, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "EXITO GIRARDOT", "meta": {"Fecha": "2026-05-13", "Hora de inicio": "18:08:31", "Hora de fin": "18:21:17", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "886"}, "observaciones": "Me abordo apenas ingresaba al pdv, comercialmente es agresiva, tiene buena aptitud comercial, conoce bien el producto, la tasa se interés, el costo del seguro, el plazo, el monto del mismo. se muestra como una persona confiable dispuesta ayudar.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/35668_0.jpg?v=1779480760", "promedio": 4.67, "dimensiones": {"Presentación": 4.67, "Necesidades": 4.5, "Crédito": 4.75, "Venta": 4.33, "Experiencia": 5.0}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 4.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 11, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "HOMECENTER GIRARDOT", "meta": {"Fecha": "2026-05-13", "Hora de inicio": "18:34:22", "Hora de fin": "18:48:40", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "884"}, "observaciones": "Posee buena actitud comercial, me abordo de manera clara y asertiva, tiene claros los costos financieros. tiene buena presentación personal, se muestra como una persona colaborativa, me realizo el simulacro del crédito.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/35685_0.jpg?v=1779480760", "promedio": 4.6, "dimensiones": {"Presentación": 5.0, "Necesidades": 4.5, "Crédito": 4.25, "Venta": 4.33, "Experiencia": 5.0}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 12, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "ALKOSTO GIRARDOT", "meta": {"Fecha": "2026-05-13", "Hora de inicio": "19:09:40", "Hora de fin": "19:13:36", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "885"}, "observaciones": "El asesor tiene buena actitud comercial, conoce bien su producto y los costos financieros, no solo los propios también de la competencia situación que le da ventaja para el manejo de objeciones, ya que tiene una de las mejores opciones de crédito. posee buena presentación personal y buena expresión verbal.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/35702_0.jpg?v=1779480760", "promedio": 4.53, "dimensiones": {"Presentación": 5.0, "Necesidades": 4.5, "Crédito": 4.5, "Venta": 4.0, "Experiencia": 4.67}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 5.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 13, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "HOMECENTER BUCARAMANGA", "meta": {"Fecha": "2026-05-20", "Hora de inicio": "11:12:26", "Hora de fin": "13:39:47", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "891"}, "observaciones": "Tiene una buena aptitud comercial y buena disposición de ayudar y de identificar las necesidades del cliente, importante tener presente las tasas de interés vigentes en el mercado.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/36589_0.jpg?v=1779480760", "promedio": 4.0, "dimensiones": {"Presentación": 4.67, "Necesidades": 3.5, "Crédito": 3.75, "Venta": 4.0, "Experiencia": 4.0}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 4.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 3.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 3.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 4.0}]}, {"id": 14, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "ALKOMPRAR UNICO", "meta": {"Fecha": "2026-05-20", "Hora de inicio": "14:08:52", "Hora de fin": "14:16:50", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "892"}, "observaciones": "Excelente disposición, buena actitud comercial, conoce bien los costos financieros, es clara y transparente con la información.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/36626_0.jpg?v=1779480760", "promedio": 4.67, "dimensiones": {"Presentación": 5.0, "Necesidades": 5.0, "Crédito": 4.75, "Venta": 4.0, "Experiencia": 4.67}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 5.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 5.0}]}, {"id": 15, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "PUNTO NUEVO 1", "meta": {"Fecha": "2026-05-20", "Hora de inicio": "14:50:24", "Hora de fin": "15:09:30", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "825"}, "observaciones": "Posee buena actitud comercial, aborda de forma respetuosa y atenta, muestra buena disposición para ayudar, no conoce el valor del seguro por millón prestado, que sería en mi opinión una oportunidad de mejora.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/36663_0.jpg?v=1779480760", "promedio": 4.13, "dimensiones": {"Presentación": 5.0, "Necesidades": 4.0, "Crédito": 3.75, "Venta": 4.0, "Experiencia": 4.0}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 3.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 4.0}]}, {"id": 16, "periodo": "Mayo-2026", "periodo_key": "2026-05", "contrato": "045-2024", "punto_de_venta": "EXITO CAÑAVERAL", "meta": {"Fecha": "2026-05-20", "Hora de inicio": "15:58:03", "Hora de fin": "16:04:14", "Nombre completo": "MIGUEL ANGEL INFANTE MORA", "Usuario": "ap179508697", "ID Punto de Venta": "893"}, "observaciones": "El asesor tiene buena actitud comercial, me abordo saludando de manera cordial y respetuosa, conoce bien los costos y las características del crédito, como oportunidad de mejora tiene tener más claro el valor del seguro, ya que lo note inseguro al momento de preguntarle y no tiene claro el valor exacto del mismo.", "foto": "https://powertrade.manpower-powertrade.com/docs/media/answer/17/36699_0.jpg?v=1779480760", "promedio": 4.27, "dimensiones": {"Presentación": 5.0, "Necesidades": 4.0, "Crédito": 4.25, "Venta": 4.0, "Experiencia": 4.0}, "respuestas": [{"dimension": "Presentación", "pregunta": "¿El asesor estaba bien presentado?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Saludó cordialmente?", "puntaje": 5.0}, {"dimension": "Presentación", "pregunta": "¿Mostró disposición para atender?", "puntaje": 5.0}, {"dimension": "Necesidades", "pregunta": "¿Identificó sus necesidades?", "puntaje": 4.0}, {"dimension": "Necesidades", "pregunta": "¿Escuchó con atención?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Explicó claramente el crédito?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Mencionó pago en factura del gas?", "puntaje": 5.0}, {"dimension": "Crédito", "pregunta": "¿Informó tasas y costos?", "puntaje": 4.0}, {"dimension": "Crédito", "pregunta": "¿Fue transparente con condiciones?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Ofreció productos adecuados?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Intentó cerrar la venta?", "puntaje": 4.0}, {"dimension": "Venta", "pregunta": "¿Manejó objeciones?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Tiempo de atención adecuado?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Generó confianza?", "puntaje": 4.0}, {"dimension": "Experiencia", "pregunta": "¿Recomendaría el servicio?", "puntaje": 4.0}]}];
+    const PERIODOS = [{"periodo": "Diciembre-2026", "key": "2026-12", "contrato": "036-2026"}, {"periodo": "Mayo-2026", "key": "2026-05", "contrato": "045-2024"}];
+    const CATEGORIAS = [{"key": "Presentación", "label": "Presentación personal y abordaje al cliente"}, {"key": "Necesidades", "label": "Identificación de la necesidad del cliente"}, {"key": "Crédito", "label": "Conocimiento del proceso de financiación"}, {"key": "Venta", "label": "Interacción digital"}, {"key": "Experiencia", "label": "Experiencia del cliente"}];
+
+    const state = {
+      selectedPeriod: "",
+      filtered: DATA,
+      modalIdx: 0,
+      scale: 1,
+      tx: 0,
+      ty: 0,
+      dragging: false,
+      startX: 0,
+      startY: 0
+    };
+
+    function hexToBytes(hex) {
+      const out = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      return out;
+    }
+
+    function timingSafeEqualHex(a, b) {
+      if (a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+      return diff === 0;
+    }
+
+    async function verifyPassword(input) {
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(input), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt: hexToBytes(AUTH.salt), iterations: AUTH.iterations, hash: "SHA-256" },
+        key,
+        256
+      );
+      const derived = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
+      return timingSafeEqualHex(derived, AUTH.hash);
+    }
+
+    function unlockUI() {
+      document.getElementById("lock-screen").style.display = "none";
+      document.getElementById("app").classList.add("unlocked");
+      renderPills();
+      applyPeriodFilter("");
+    }
+
+    if (sessionStorage.getItem("ms_auth") === AUTH.hash) unlockUI();
+
+    document.getElementById("lock-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = document.getElementById("pass-input").value.trim();
+      if (await verifyPassword(val)) {
+        sessionStorage.setItem("ms_auth", AUTH.hash);
+        document.getElementById("lock-error").textContent = "";
+        unlockUI();
+      } else {
+        document.getElementById("lock-error").textContent = "Contraseña incorrecta.";
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      sessionStorage.removeItem("ms_auth");
+      location.reload();
+    });
+
+    function avgNum(arr) {
+      const valid = arr.filter(x => typeof x === "number" && !Number.isNaN(x));
+      return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
+    }
+
+    function scaleInfo(val) {
+      if (typeof val !== "number" || Number.isNaN(val)) {
+        return { color: "#94a3b8", icon: "", cls: "", isFive: false };
+      }
+      const isFive = val >= 4.999;
+      if (val >= 3.5) return { color: "#7ed321", icon: "✓", cls: "ib-excelente", isFive };
+      if (val >= 2.5) return { color: "#f5a623", icon: "▲", cls: "ib-regular", isFive: false };
+      return { color: "#e51c00", icon: "!", cls: "ib-critico", isFive: false };
+    }
+
+    function statusIcon(val) {
+      const info = scaleInfo(val);
+      if (!info.icon) return "";
+      return `<span class="icon-badge ${info.cls}" aria-hidden="true">${info.icon}</span>`;
+    }
+
+    function renderStarsInline(score) {
+      if (typeof score !== "number" || Number.isNaN(score)) return `—`;
+      const info = scaleInfo(score);
+      const filled = Math.round(score);
+      let s = "";
+      for (let i = 1; i <= 5; i++) {
+        s += `<span style="color:${i <= filled ? info.color : "var(--star-off)"}">★</span>`;
+      }
+      return `<span class="tbl-stars ${info.isFive ? "is-five" : ""}">${s}<span class="tbl-score">${score.toFixed(1)}</span></span>`;
+    }
+
+    function renderStarsCard(score) {
+      if (typeof score !== "number" || Number.isNaN(score)) return `<span class="q-num">Sin calificar</span>`;
+      const info = scaleInfo(score);
+      const filled = Math.round(score);
+      let s = "";
+      for (let i = 1; i <= 5; i++) {
+        s += `<span style="color:${i <= filled ? info.color : "var(--star-off)"}">★</span>`;
+      }
+      const vip = info.isFive ? `<span class="vip-tag">★ 5</span>` : "";
+      return `${s}<span class="q-num">${score}</span>${vip}`;
+    }
+
+    function renderPills() {
+      const allPill = `<button type="button" class="pill ${state.selectedPeriod === "" ? "active" : ""}" data-period="">Todos</button>`;
+      const items = PERIODOS.map(p => {
+        const active = state.selectedPeriod === p.periodo ? "active" : "";
+        return `
+          <button type="button" class="pill ${active}" data-period="${p.periodo}">
+            <span>${p.periodo}</span>
+            <span class="pill-contract">${p.contrato}</span>
+          </button>
+        `;
+      }).join("");
+
+      const container = document.getElementById("period-pills");
+      container.innerHTML = allPill + items;
+      container.querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-period") || "";
+          const next = target !== "" && state.selectedPeriod === target ? "" : target;
+          applyPeriodFilter(next);
+        });
+      });
+    }
+
+    function applyPeriodFilter(period) {
+      state.selectedPeriod = period;
+      state.filtered = period
+        ? DATA.filter(r => r.periodo === period)
+        : DATA;
+      renderPills();
+      renderKPIs();
+      renderTable();
+      if (document.getElementById("modal").classList.contains("open")) {
+        if (state.filtered.length) openModal(0);
+        else document.getElementById("modal").classList.remove("open");
+      }
+    }
+
+    function renderKPIs() {
+      const rows = state.filtered;
+      const promGeneral = avgNum(rows.map(r => r.promedio));
+      const cards = [
+        { lbl: "Visitas totales", val: String(rows.length), cls: "is-visitas", raw: null, color: "var(--logo-blue-1)" },
+        { lbl: "Promedio General", val: promGeneral !== null ? promGeneral.toFixed(2) : "—", cls: "is-promedio", raw: promGeneral, color: scaleInfo(promGeneral).color },
+        ...CATEGORIAS.map(cat => {
+          const m = avgNum(rows.map(r => r.dimensiones?.[cat.key]));
+          return { lbl: cat.label, val: m !== null ? m.toFixed(2) : "—", cls: "", raw: m, color: scaleInfo(m).color };
+        })
+      ];
+      document.getElementById("kpis").innerHTML = cards.map((c, idx) => {
+        const info = scaleInfo(c.raw);
+        const fiveCls = info.isFive ? "is-five" : "";
+        return `
+          <div class="kpi ${c.cls} ${fiveCls}" style="animation-delay:${idx * 35}ms">
+            <div class="lbl">${c.lbl}</div>
+            <div class="kpi-val-row">
+              <div class="val" style="color:${c.raw !== null ? info.color : c.color}">${c.val}</div>
+              ${statusIcon(c.raw)}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tbl-body");
+      tbody.innerHTML = state.filtered.map((r, i) => {
+        const d = r.dimensiones || {};
+        return `
+          <tr onclick="openModal(${i})">
+            <td><strong>${r.punto_de_venta}</strong></td>
+            <td>${renderStarsInline(r.promedio)}</td>
+            <td>${renderStarsInline(d["Presentación"])}</td>
+            <td>${renderStarsInline(d["Necesidades"])}</td>
+            <td>${renderStarsInline(d["Crédito"])}</td>
+            <td>${renderStarsInline(d["Venta"])}</td>
+            <td>${renderStarsInline(d["Experiencia"])}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7">Sin registros para el periodo seleccionado.</td></tr>`;
+    }
+
+    function applyZoom() {
+      document.getElementById("modal-img").style.transform =
+        `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
+    }
+
+    function resetZoom() {
+      state.scale = 1; state.tx = 0; state.ty = 0;
+      applyZoom();
+    }
+
+    function openModal(idx) {
+      if (!state.filtered.length) return;
+      state.modalIdx = (idx + state.filtered.length) % state.filtered.length;
+      const r = state.filtered[state.modalIdx];
+
+      resetZoom();
+      const img = document.getElementById("modal-img");
+      img.src = r.foto || "";
+      img.style.display = r.foto ? "block" : "none";
+
+      document.getElementById("m-meta").textContent =
+        `${r.punto_de_venta} · ${r.periodo} · Contrato ${r.contrato}`;
+      document.getElementById("m-obs").textContent = r.observaciones || "Sin observaciones adicionales.";
+
+      const catsHtml = CATEGORIAS.map(cat => {
+        const items = (r.respuestas || []).filter(q => q.dimension === cat.key);
+        const promCat = avgNum(items.map(q => q.puntaje));
+        const infoCat = scaleInfo(promCat);
+        return `
+          <section class="cat-block">
+            <div class="cat-header">
+              <span class="cat-title">${cat.label}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                ${promCat !== null ? `<strong style="font-size:11.5px;color:${infoCat.color};">${promCat.toFixed(1)}</strong>` : ""}
+                ${statusIcon(promCat)}
+              </div>
+            </div>
+            <div class="cat-grid">
+              ${items.map(q => {
+                const qInfo = scaleInfo(q.puntaje);
+                return `
+                  <div class="q-card ${qInfo.isFive ? "is-five" : ""}">
+                    <div class="q-txt">${q.pregunta}</div>
+                    <div class="stars">${renderStarsCard(q.puntaje)}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      document.getElementById("m-cats").innerHTML = catsHtml;
+      document.getElementById("modal").classList.add("open");
+    }
+
+    document.getElementById("m-close").addEventListener("click", () => document.getElementById("modal").classList.remove("open"));
+    document.getElementById("m-prev").addEventListener("click", () => openModal(state.modalIdx - 1));
+    document.getElementById("m-next").addEventListener("click", () => openModal(state.modalIdx + 1));
+    document.getElementById("z-in").addEventListener("click", () => { state.scale = Math.min(5, state.scale + 0.4); applyZoom(); });
+    document.getElementById("z-out").addEventListener("click", () => {
+      state.scale = Math.max(1, state.scale - 0.4);
+      if (state.scale === 1) { state.tx = 0; state.ty = 0; }
+      applyZoom();
+    });
+    document.getElementById("z-reset").addEventListener("click", resetZoom);
+
+    document.getElementById("zoom-pane").addEventListener("wheel", (e) => {
+      e.preventDefault();
+      state.scale = e.deltaY < 0 ? Math.min(5, state.scale + 0.25) : Math.max(1, state.scale - 0.25);
+      if (state.scale === 1) { state.tx = 0; state.ty = 0; }
+      applyZoom();
+    }, { passive: false });
+
+    const modalImg = document.getElementById("modal-img");
+    modalImg.addEventListener("mousedown", (e) => {
+      if (state.scale <= 1) return;
+      state.dragging = true;
+      state.startX = e.clientX - state.tx;
+      state.startY = e.clientY - state.ty;
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!state.dragging) return;
+      state.tx = e.clientX - state.startX;
+      state.ty = e.clientY - state.startY;
+      applyZoom();
+    });
+    window.addEventListener("mouseup", () => { state.dragging = false; });
+
+    window.addEventListener("keydown", (e) => {
+      if (!document.getElementById("modal").classList.contains("open")) return;
+      if (e.key === "Escape") document.getElementById("modal").classList.remove("open");
+      if (e.key === "ArrowLeft") openModal(state.modalIdx - 1);
+      if (e.key === "ArrowRight") openModal(state.modalIdx + 1);
+    });
+  </script>
+</body>
+</html>
